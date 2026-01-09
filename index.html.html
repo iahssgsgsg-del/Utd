@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مركز خدمات الحسابات</title>
+
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;direction:rtl;background:#f4f6f9}
+header{background:linear-gradient(135deg,#0d6efd,#0a58ca);color:#fff;padding:40px 20px;text-align:center}
+header h1{margin:0}
+.container{padding:20px;max-width:900px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 10px 25px rgba(0,0,0,.12)}
+.card h3{margin-top:0}
+.price{color:#0d6efd;font-weight:bold;margin:10px 0}
+.bank{background:#f1f3f7;padding:12px;border-radius:10px;font-size:14px;line-height:1.8}
+.btn{display:block;margin-top:12px;padding:14px;text-align:center;border-radius:12px;text-decoration:none;color:#fff;font-weight:bold}
+.btn.whatsapp{background:#25d366}
+.btn.pay{background:#0d6efd}
+footer{text-align:center;font-size:13px;color:#777;padding:20px}
+</style>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// 🔹 ضع هنا إعدادات Firebase الخاصة بك
+const firebaseConfig = {
+  apiKey: "ضع_apiKey_هنا",
+  authDomain: "ضع_authDomain_هنا",
+  databaseURL: "ضع_databaseURL_هنا",
+  projectId: "ضع_projectId_هنا",
+  storageBucket: "ضع_storageBucket_هنا",
+  messagingSenderId: "ضع_messagingSenderId_هنا",
+  appId: "ضع_appId_هنا"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const WHATSAPP = "966583490188";
+
+// تحميل الخدمات من Firebase
+function loadServices(){
+  const container = document.getElementById("servicesContainer");
+  db.ref("services").on("value", snapshot => {
+    container.innerHTML = "";
+    snapshot.forEach(item => {
+      const s = item.val();
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <h3>${s.name}</h3>
+        <div class="price">${s.price}</div>
+        <div class="bank">
+          ${s.bank ? 'البنك: ' + s.bank + '<br>' : ''}
+          ${s.accountName ? 'اسم الحساب: ' + s.accountName + '<br>' : ''}
+          ${s.iban ? 'الآيبان: ' + s.iban + '<br>' : ''}
+          ${s.details ? s.details : ''}
+          ${s.supportNumber ? 'رقم الدعم: ' + s.supportNumber + '<br>' : ''}
+        </div>
+        <a class="btn pay" href="${s.paymentLink}" target="_blank">💳 الدفع عبر زد</a>
+        <a class="btn whatsapp" onclick="sendWhatsApp('${s.name}','${s.whatsappNumber || WHATSAPP}')">💬 تواصل واتساب</a>
+      `;
+      container.appendChild(card);
+    });
+  });
+}
+
+function sendWhatsApp(serviceName, number){
+  const userInput = prompt("أدخل بياناتك المطلوبة لهذه الخدمة:");
+  const msg = `طلب ${serviceName}\n${userInput}`;
+  window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
+}
+
+window.onload = loadServices;
+</script>
+
+</head>
+<body>
+
+<header>
+  <h1>مركز خدمات الحسابات</h1>
+  <p>متابعة • استشارات • دعم فني</p>
+</header>
+
+<div class="container" id="servicesContainer">
+  <!-- الخدمات ستظهر هنا تلقائيًا من Firebase -->
+</div>
+
+<footer>
+  جميع الخدمات استشارية وتخضع لسياسات المنصات الرسمية
+</footer>
+
+</body>
+</html>
